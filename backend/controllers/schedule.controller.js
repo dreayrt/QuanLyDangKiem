@@ -115,6 +115,7 @@ exports.getMySchedules = async (req, res) => {
 exports.cancelSchedule = async (req, res) => {
   try {
     const schedule = await Schedule.findByPk(req.params.id, {
+      attributes: ['id', 'status', 'appointment_time', 'created_at'],
       include: [
         { model: Vehicle, as: 'vehicle' },
         { model: Payment, as: 'payment' }
@@ -131,6 +132,11 @@ exports.cancelSchedule = async (req, res) => {
 
     if (schedule.status !== 'BOOKED') {
       return res.status(400).json({ message: 'Chỉ có thể hủy lịch đang ở trạng thái BOOKED' });
+    }
+
+    // Không cho phép hủy lịch nếu đã đến hoặc quá giờ hẹn
+    if (new Date() >= new Date(schedule.appointment_time)) {
+      return res.status(400).json({ message: 'Không thể hủy lịch vì đã đến hoặc quá giờ hẹn' });
     }
 
     await schedule.update({ status: 'CANCELLED' });

@@ -24,7 +24,7 @@ const Schedule = sequelize.define('Schedule', {
     allowNull: true
   },
   status: {
-    type: DataTypes.ENUM('BOOKED', 'CANCELLED', 'COMPLETED'),
+    type: DataTypes.ENUM('BOOKED', 'CANCELLED', 'COMPLETED', 'LATE', 'NO_SHOW'),
     defaultValue: 'BOOKED'
   }
 }, {
